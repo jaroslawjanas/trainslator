@@ -266,7 +266,10 @@ the end of words (Latin, Cyrillic and Greek script). To add one:
    - `numberWords` and `ordinals`: for matching "Chapter One" with "Pirmas skyrius";
    - `commonWords`: frequent short words, used to notice text left untranslated;
    - `preambles` and `translationWords`: phrases a model may put before a translation into this
-     language, and the stem of its word for "translation".
+     language, and the stem of its word for "translation";
+   - `dialogueParagraphs`: true when a line of dialogue opens its own paragraph in this language
+     (Polish). New projects into the language then start with "Dialogue starts its own paragraph"
+     on.
 2. Import the file in `src/languages/index.ts` and add it to the list of files there. Every
    language with a file is offered as a source.
 3. Add the tag to the language lists the tests expect in `src/languages/index.test.ts` and a row

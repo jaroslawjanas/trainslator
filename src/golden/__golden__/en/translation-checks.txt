@@ -19,6 +19,12 @@
 1 "Prowadziła <g1>mały</g1> notes.<x2/>"
   errors []
   warnings []
+1 "Prowadziła <g1>mały\nzielony</g1> notes.<x2/>"
+  errors []
+  warnings ["has a line break inside formatted text (<gN>…</gN>); it can't start a new paragraph there and becomes a space"]
+3 "– Proszę wejść – powiedział latarnik.\nDrzwi otworzyły się ze skrzypnięciem."
+  errors []
+  warnings []
 2 "Sure, I'll come with you tomorrow morning if the weather is good."
   errors []
   warnings ["identical to the source (untranslated?)"]

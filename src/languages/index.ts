@@ -29,8 +29,9 @@ import uk from "./uk.json" with { type: "json" };
 /**
  * Words of a language that the code needs: articles to ignore in names,
  * endings names take in running text, front- and back-matter titles,
- * chapter and number words, common words and preambles. No instructions:
- * prompts stay in English and only name the language.
+ * chapter and number words, common words and preambles, plus the default
+ * of a project switch (dialogueParagraphs). No instructions: prompts stay in
+ * English and only name the language.
  *
  * A language without a file still works, without these guesses.
  */
@@ -76,6 +77,12 @@ export const LanguageData = z.strictObject({
   translationWords: Words.optional().describe(
     'Stems of the word for "translation" (übersetz, tłumacz): an answer that starts like a preamble and mentions one is taken for a preamble.',
   ),
+  dialogueParagraphs: z
+    .boolean()
+    .optional()
+    .describe(
+      "Dialogue lines open a paragraph: narration before speech and a new speaker start new paragraphs. Default of the project setting for new projects into this language.",
+    ),
   notes: z.string().optional(),
 });
 export type LanguageData = z.infer<typeof LanguageData>;

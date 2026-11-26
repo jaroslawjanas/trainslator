@@ -34,6 +34,8 @@ export interface Phase3PromptInput {
   sourceName: string;
   /** Inflected source languages: coined terms in their base form. Off (absent) for English. */
   baseForms?: boolean;
+  /** Dialogue may start new paragraphs inside a unit (a line break). Off when absent. */
+  dialogueParagraphs?: boolean;
   targetName: string;
   targetTag: string;
   languageNotes: string;
@@ -61,9 +63,14 @@ export function phase3System(
   languageNotes: string,
   /** Inflected source languages: coined terms in their base form. Off for English. */
   baseForms = false,
+  /** The project lets dialogue start new paragraphs inside a unit (a line break). */
+  dialogueParagraphs = false,
 ): string {
   const coinedForm = baseForms
     ? ` Give "source" in its ${sourceName} base form (nominative singular, without an article).`
+    : "";
+  const paragraphBreaks = dialogueParagraphs
+    ? ` One exception to paragraphing: in ${targetName} a line of dialogue opens its own paragraph. When a unit has narration followed by dialogue, end the paragraph after the narration and start the dialogue on a new line (a line break, "\\n" in the JSON string) within the same unit's text; do the same each time another character starts to speak. Narration that interrupts one speaker's line stays in that line's paragraph. Do this only in ordinary paragraphs, never in headings, captions or list items, and never inside a <gN>…</gN> pair.`
     : "";
   return `You are an experienced literary translator. Translate ${sourceName} text into ${targetName} (${targetTag}).
 
@@ -79,7 +86,7 @@ Rules:
 3. Output plain text only: no Markdown, no HTML tags, no quotation marks around a whole unit, no comments or explanations.
 4. Translate everything, including headings, titles and captions. Keep numbers, URLs, and passages meant to stay in another language as they are.
 5. Follow the knowledge bases: use the listed names, terms and style rules consistently.
-6. Preserve the author's tone, register, rhythm and paragraphing. Don't summarize, soften or add anything.
+6. Preserve the author's tone, register, rhythm and paragraphing. Don't summarize, soften or add anything.${paragraphBreaks}
 7. If you invent a translation for a name or recurring term that isn't in the knowledge bases, list it in "coined" (kind, source, your translation, a short note).${coinedForm} Otherwise return an empty "coined" array.${languageNotesBlock(targetName, languageNotes)}`;
 }
 
@@ -95,6 +102,7 @@ export function phase3Blocks(input: Phase3PromptInput): PromptBlock[] {
         input.targetTag,
         input.languageNotes,
         input.baseForms,
+        input.dialogueParagraphs,
       ),
       cacheBreakpoint: !input.referenceKb && !input.bookKb,
     },

@@ -204,6 +204,39 @@ describe("English prompts stay byte-identical", () => {
     await expect(show(question)).toMatchFileSnapshot(golden("kb-question"));
   });
 
+  it("phase 3 and rewriting when dialogue may start new paragraphs", async () => {
+    const chunk = phase3Blocks({
+      sourceName: "English",
+      targetName: "Polish",
+      targetTag: "pl",
+      languageNotes: NOTES,
+      dialogueParagraphs: true,
+      referenceKb: null,
+      bookKb: null,
+      glossary: [],
+      synopsis: null,
+      previous: [],
+      units: [{ id: "u1", text: "Karen groaned. “Really interesting.”", keep: [] }],
+      instruction: null,
+    });
+    const rewrite = rewriteBlocks({
+      sourceName: "English",
+      targetName: "Polish",
+      targetTag: "pl",
+      languageNotes: NOTES,
+      referenceKb: null,
+      bookKb: null,
+      around: null,
+      source: "Karen groaned. “Really interesting.”",
+      translation: "Karen jęknęła.\n– Naprawdę ciekawe.",
+      fragment: false,
+      instruction: null,
+      dialogueParagraphs: true,
+    });
+    await expect(show(chunk)).toMatchFileSnapshot(golden("phase3-chunk-dialogue"));
+    await expect(show(rewrite)).toMatchFileSnapshot(golden("rewrite-dialogue"));
+  });
+
   it("output schemas", async () => {
     const schemas = {
       ReadOutput,

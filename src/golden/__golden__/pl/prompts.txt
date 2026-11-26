@@ -131,7 +131,7 @@ Write concise notes (Markdown, at most about 400 words) listing what a translato
 - honorifics, titles and kinship terms;
 - how foreign names are written, adapted, transliterated or inflected;
 - name order and writing system;
-- quotation and dialogue punctuation, spacing rules, number and date formats;
+- quotation and dialogue punctuation, how dialogue is split into paragraphs (for example whether narration before a line of dialogue gets its own paragraph), spacing rules, number and date formats;
 - anything else a translator commonly gets wrong for this language.
 - what Polish expresses differently and how to carry it into English: forms of address (for example formal and informal "you"), inflected and diminutive forms of names, long compound words, and what Polish leaves unsaid that English must decide;
 End with a section "Attributes to record" listing the attribute keys (in English, lowercase, e.g. gender, address, honorific) that a knowledge base should store for names and terms in English.

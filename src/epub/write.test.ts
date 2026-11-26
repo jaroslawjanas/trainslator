@@ -191,6 +191,61 @@ describe("translated output", () => {
   });
 });
 
+describe("dialogue paragraphs", () => {
+  const body = [
+    '<h1 id="h">Talk</h1>',
+    '<p class="txt" id="p1" lang="en">Karen groaned. “Really interesting.”</p>',
+    '<p class="txt">She <em>smiled</em> again.</p>',
+    "<ul><li>One item</li></ul>",
+    '<p><span class="calibre5">Wrapped text here.</span></p>',
+  ].join("\n");
+  const polish: Record<string, string> = {
+    Talk: "Rozmowa\nDalej",
+    "Karen groaned. “Really interesting.”": "Karen jęknęła.\n– Naprawdę ciekawe.",
+    "She <g1>smiled</g1> again.": "<g1>Uśmiechnęła\nsię</g1> znowu.",
+    "One item": "Jeden\nelement",
+    "Wrapped text here.": "Opakowany\ntekst.",
+  };
+  const build = (dialogueParagraphs: boolean, override: Record<string, string> = {}) => {
+    const bytes = buildFixtureEpub({ docs: [{ path: "a.xhtml", body }] });
+    const { result } = prepare(bytes, (u) => override[u.text] ?? polish[u.text], {
+      dialogueParagraphs,
+    });
+    expect(result.report.newXmlProblems).toEqual([]);
+    return fileText(result.bytes, "OEBPS/a.xhtml");
+  };
+
+  it("splits a paragraph at a line break into copies of its element without the id", () => {
+    const a = build(true);
+    expect(a).toContain(
+      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
+    );
+    expect(a.match(/id="p1"/g)).toHaveLength(1);
+  });
+
+  it("joins breaks inside formatting, in headings and list items, and around wrapped text", () => {
+    const a = build(true);
+    expect(a).toContain('<p class="txt"><em>Uśmiechnęła się</em> znowu.</p>');
+    expect(a).toContain('<h1 id="h">Rozmowa Dalej</h1>');
+    expect(a).toContain("<li>Jeden element</li>");
+    expect(a).toContain('<p><span class="calibre5">Opakowany tekst.</span></p>');
+  });
+
+  it("tidies breaks: Windows line ends, blank lines, spaces and breaks at the ends", () => {
+    const a = build(true, {
+      "Karen groaned. “Really interesting.”": "\nKaren jęknęła. \r\n\n – Naprawdę ciekawe.\n",
+    });
+    expect(a).toContain(
+      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
+    );
+  });
+
+  it("keeps one paragraph when the project setting is off", () => {
+    const a = build(false);
+    expect(a).toContain('<p class="txt" id="p1" lang="pl">Karen jęknęła. – Naprawdę ciekawe.</p>');
+  });
+});
+
 describe("import checks", () => {
   it("rejects DRM-protected books", () => {
     const bytes = buildFixtureEpub({

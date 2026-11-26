@@ -15,6 +15,12 @@ export const Project = z.object({
   direction: z.enum(["ltr", "rtl"]),
   options: z.object({
     pauseAfterPhase: z.boolean(),
+    /**
+     * A translated paragraph may become several where dialogue needs its own
+     * paragraph (Polish: narration before speech, a new speaker). New projects
+     * take the target language's default; missing means off.
+     */
+    dialogueParagraphs: z.boolean().optional(),
   }),
   /** The Usage page counts requests sent from then on; null counts all. The call log keeps every request. */
   usageResetAt: IsoDate.nullable().default(null),

@@ -347,6 +347,14 @@ function ProjectOptions({ detail }: { detail: ProjectDetail }) {
             From {languageDisplayName(project.sourceLang)} into {project.targetLangName}
           </Text>
         </Section>
+        <Section title="Dialogue">
+          <Switch
+            label="Dialogue starts its own paragraph"
+            description={`The translator may split a paragraph where ${project.targetLangName} dialogue needs a new one, for example narration followed by speech. The built book shows the parts as separate paragraphs. A line break you type in a translation splits it the same way.`}
+            checked={project.options.dialogueParagraphs ?? false}
+            onChange={(e) => save({ dialogueParagraphs: e.currentTarget.checked })}
+          />
+        </Section>
         <Section title="Review">
           <Switch
             label="Pause for review after each phase"

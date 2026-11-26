@@ -32,6 +32,8 @@ export interface RewritePromptInput {
   translation: string;
   fragment: boolean;
   instruction: string | null;
+  /** The project lets dialogue start new paragraphs inside a passage (a line break). */
+  dialogueParagraphs?: boolean;
 }
 
 function system(input: RewritePromptInput): string {
@@ -46,7 +48,12 @@ Rules:
 1. Placeholders mark formatting: <gN>…</gN> wraps formatted text (italics, links …), <xN/> stands for something kept as is (a line break, an image, a note reference). Keep every placeholder of the part you rewrite exactly once, around the matching words. Never invent placeholders or change their numbers.
 2. Plain text only: no Markdown, no HTML, no quotation marks around the whole text, no comments or explanations.
 3. ${input.fragment ? "Return only the new text for the marked part, without the markers, so that it fits back into the sentence around it." : "Return the whole passage."}
-4. When knowledge bases are given, use their names, terms and style rules.
+4. When knowledge bases are given, use their names, terms and style rules.${
+    input.dialogueParagraphs
+      ? `
+5. A line break in the translation starts a new paragraph: in ${input.targetName} a line of dialogue opens its own paragraph, so narration before it, or another character's line, ends the paragraph before it. Keep such breaks and add missing ones, but never inside a <gN>…</gN> pair.`
+      : ""
+  }
 
 Return {"text": "…"}.${languageNotesBlock(input.targetName, input.languageNotes)}`;
 }

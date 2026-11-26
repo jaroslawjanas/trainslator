@@ -111,6 +111,51 @@ describe("translation through the app", () => {
     expect(ch1).toContain('<span class="dropcap">M</span>IRA CLIMBED');
   });
 
+  it("lets dialogue start its own paragraph in Polish projects", async () => {
+    const { pid, bookId } = await setup();
+    const base = `/api/projects/${pid}/books/${bookId}`;
+    const { project } = await srv!.json<{
+      project: { options: { dialogueParagraphs?: boolean } };
+    }>("GET", `/api/projects/${pid}`);
+    expect(project.options.dialogueParagraphs).toBe(true);
+    const german = await srv!.json<{ project: { options: { dialogueParagraphs?: boolean } } }>(
+      "POST",
+      "/api/projects",
+      { name: "G", targetLang: "de" },
+    );
+    expect(german.project.options.dialogueParagraphs).toBe(false);
+
+    await runJob(`${base}/phase3/run`);
+    expect(JSON.stringify(fake!.requests)).toContain("One exception to paragraphing");
+
+    const first = (
+      await srv!.json<{ chapters: { id: string; title: string }[] }>("GET", `${base}/chapters`)
+    ).chapters.find((c) => c.title === "Chapter One")!;
+    const { units } = await srv!.json<{ units: UnitView[] }>(
+      "GET",
+      `${base}/chapters/${first.id}/units`,
+    );
+    const cat = units.find((u) => u.source.startsWith("The keeper"))!;
+    await srv!.json("PUT", `${base}/units/${cat.urlKey}`, {
+      text: "Kot latarnika nazywał się Pieprz.\n– Nikt nie pamiętał dlaczego.",
+    });
+    const chapterOne = async () => {
+      await runJob(`${base}/build`, { useBestAttempts: false });
+      const bytes = new Uint8Array(await (await srv!.call("GET", `${base}/output`)).arrayBuffer());
+      return new TextDecoder().decode(
+        readZip(bytes).find((e) => e.name === "OEBPS/text/ch1.xhtml")!.data,
+      );
+    };
+    expect(await chapterOne()).toContain(
+      "<p>Kot latarnika nazywał się Pieprz.</p>\n<p>– Nikt nie pamiętał dlaczego.</p>",
+    );
+
+    await srv!.json("PATCH", `/api/projects/${pid}`, { dialogueParagraphs: false });
+    expect(await chapterOne()).toContain(
+      "<p>Kot latarnika nazywał się Pieprz. – Nikt nie pamiętał dlaczego.</p>",
+    );
+  });
+
   it("translates whole chapters when the book is switched to them", async () => {
     const { pid, bookId } = await setup();
     const base = `/api/projects/${pid}/books/${bookId}`;

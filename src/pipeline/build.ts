@@ -18,6 +18,8 @@ export interface BuildOptions {
   useBestAttempts: boolean;
   newIdentifier: boolean;
   removeEmbeddedFonts: boolean;
+  /** A line break in a paragraph's translation starts a new paragraph. */
+  dialogueParagraphs?: boolean;
 }
 
 export interface BookBuildReport extends BuildReport {
@@ -166,6 +168,7 @@ export async function buildBook(args: {
     title: edits.title?.text ?? toc?.title ?? null,
     newIdentifier: args.options.newIdentifier,
     removeEmbeddedFonts: args.options.removeEmbeddedFonts,
+    dialogueParagraphs: args.options.dialogueParagraphs,
   });
   const fileName = `${slug(args.baseName)}.${args.targetLang}.epub`;
   const file = path.join(paths.outputDir(projectId, bookId), fileName);

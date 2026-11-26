@@ -253,6 +253,8 @@ describe("English behaviour stays the same", () => {
       [0, "Mira."],
       [1, "Prowadziła <g1>mały</g1> notes."],
       [1, "Prowadziła <g1>mały</g1> notes.<x2/>"],
+      [1, "Prowadziła <g1>mały\nzielony</g1> notes.<x2/>"],
+      [3, "– Proszę wejść – powiedział latarnik.\nDrzwi otworzyły się ze skrzypnięciem."],
       [2, "Sure, I'll come with you tomorrow morning if the weather is good."],
       [2, "Jasne, pójdę z tobą jutro rano, jeśli będzie ładna pogoda."],
       [3, "– Proszę wejść – powiedział latarnik i drzwi otworzyły się ze skrzypnięciem."],

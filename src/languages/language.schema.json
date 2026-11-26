@@ -121,6 +121,10 @@
         "minLength": 1
       }
     },
+    "dialogueParagraphs": {
+      "description": "Dialogue lines open a paragraph: narration before speech and a new speaker start new paragraphs. Default of the project setting for new projects into this language.",
+      "type": "boolean"
+    },
     "notes": {
       "type": "string"
     }

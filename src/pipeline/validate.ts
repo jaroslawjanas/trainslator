@@ -125,8 +125,13 @@ export function checkUnitTranslation(unit: TransUnit, text: string, ctx: CheckCo
   const xs = new Map<number, number>();
   const stack: number[] = [];
   let nestingError = false;
+  let breakInFormatting = false;
   for (const token of tokenize(text)) {
-    if (token.t === "text") continue;
+    if (token.t === "text") {
+      if (stack.length > 0 && !unit.pre && /\S\s*\n\s*\S/.test(token.text))
+        breakInFormatting = true;
+      continue;
+    }
     const p = byN.get(token.n);
     if (!p) {
       errors.push(`unknown placeholder ${token.t === "x" ? `<x${token.n}/>` : `<g${token.n}>`}`);
@@ -208,6 +213,10 @@ export function checkUnitTranslation(unit: TransUnit, text: string, ctx: CheckCo
   }
   if (t === s && s.split(/\s+/).length >= 6 && !/^(https?:|www\.)\S+$/.test(s))
     warnings.push("identical to the source (untranslated?)");
+  if (breakInFormatting)
+    warnings.push(
+      "has a line break inside formatted text (<gN>…</gN>); it can't start a new paragraph there and becomes a space",
+    );
   if (ctx.targetScripts.length > 0 && (s.match(/\p{L}/gu)?.length ?? 0) >= 20) {
     const share = scriptShare(t, ctx.targetScripts);
     if (share !== null && share < 0.5) warnings.push("mostly not in the target language's script");

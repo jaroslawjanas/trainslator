@@ -1,4 +1,4 @@
-import { SOURCE_LANGUAGES } from "../languages/index.ts";
+import { languageData, SOURCE_LANGUAGES } from "../languages/index.ts";
 import {
   canonicalLanguageTag,
   directionOf,
@@ -79,7 +79,10 @@ export class ProjectStore {
       targetLangName: languageDisplayName(tag),
       targetScript: scriptOf(tag),
       direction: directionOf(tag),
-      options: { pauseAfterPhase: true },
+      options: {
+        pauseAfterPhase: true,
+        dialogueParagraphs: languageData(tag)?.dialogueParagraphs ?? false,
+      },
       usageResetAt: null,
       createdAt: now,
       updatedAt: now,
@@ -93,7 +96,10 @@ export class ProjectStore {
     return writeJson(this.paths.projectFile(id), Project, { ...p, usageResetAt: nowIso() });
   }
 
-  async update(id: string, patch: { name?: string; pauseAfterPhase?: boolean }): Promise<Project> {
+  async update(
+    id: string,
+    patch: { name?: string; pauseAfterPhase?: boolean; dialogueParagraphs?: boolean },
+  ): Promise<Project> {
     const p = await this.get(id);
     const next: Project = {
       ...p,
@@ -101,6 +107,7 @@ export class ProjectStore {
       options: {
         ...p.options,
         pauseAfterPhase: patch.pauseAfterPhase ?? p.options.pauseAfterPhase,
+        dialogueParagraphs: patch.dialogueParagraphs ?? p.options.dialogueParagraphs,
       },
       updatedAt: nowIso(),
     };

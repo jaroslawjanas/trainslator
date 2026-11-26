@@ -454,6 +454,7 @@ export async function rewritePassage(
       : text,
     fragment: sel !== null,
     instruction: req.instruction?.trim() || null,
+    dialogueParagraphs: knowledge.dialogueParagraphs,
   });
   const ctx = {
     targetScripts: scripts,

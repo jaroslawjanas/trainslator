@@ -116,6 +116,19 @@ export interface RenderOptions {
   lang: LangRewrite;
   /** Translated alt texts keyed by placeholder number (images inside this unit). */
   alts?: Map<number, string>;
+  /**
+   * The unit's element, for a paragraph that may become several: a line break
+   * outside formatting closes the element and opens a copy of it.
+   */
+  paragraph?: { open: string; close: string };
+}
+
+/** Line breaks as paragraph breaks: no spaces around them, no runs, none at the ends. */
+export function normalizeBreaks(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]*\n\s*/g, "\n")
+    .replace(/^\n+|\n+$/g, "");
 }
 
 function renderPlaceholderOpen(p: Placeholder, options: RenderOptions): string {
@@ -143,26 +156,39 @@ export function renderTranslatedUnit(
   options: RenderOptions,
 ): string {
   const byN = new Map(unit.placeholders.map((p) => [p.n, p]));
-  const tokens = tokenize(translated);
+  const split = options.paragraph;
+  const tokens = tokenize(split ? normalizeBreaks(translated) : translated);
   let body = "";
   let dropCapPending = unit.dropCap !== null;
+  /** Open formatting pairs: a break inside one can't end the paragraph. */
+  let depth = 0;
+  const addText = (raw: string) => {
+    let text = cleanModelText(raw, unit.pre);
+    if (dropCapPending && unit.dropCap && text.trim()) {
+      const lead = /^\s*/.exec(text)![0];
+      const rest = text.slice(lead.length);
+      const punct = /^\p{P}*/u.exec(rest)![0];
+      const afterPunct = rest.slice(punct.length);
+      const first = [...segmenter.segment(afterPunct)][0]?.segment ?? "";
+      if (first && /\p{L}/u.test(first)) {
+        body +=
+          escapeText(lead) + unit.dropCap.open + escapeText(punct + first) + unit.dropCap.close;
+        text = afterPunct.slice(first.length);
+      }
+      dropCapPending = false;
+    }
+    body += escapeText(text);
+  };
   for (const token of tokens) {
     if (token.t === "text") {
-      let text = cleanModelText(token.text, unit.pre);
-      if (dropCapPending && unit.dropCap && text.trim()) {
-        const lead = /^\s*/.exec(text)![0];
-        const rest = text.slice(lead.length);
-        const punct = /^\p{P}*/u.exec(rest)![0];
-        const afterPunct = rest.slice(punct.length);
-        const first = [...segmenter.segment(afterPunct)][0]?.segment ?? "";
-        if (first && /\p{L}/u.test(first)) {
-          body +=
-            escapeText(lead) + unit.dropCap.open + escapeText(punct + first) + unit.dropCap.close;
-          text = afterPunct.slice(first.length);
-        }
-        dropCapPending = false;
+      if (split && depth === 0) {
+        token.text.split("\n").forEach((piece, i) => {
+          if (i > 0) body += `${split.close}\n${rewriteLangInMarkup(split.open, options.lang)}`;
+          addText(piece);
+        });
+      } else {
+        addText(token.text);
       }
-      body += escapeText(text);
       continue;
     }
     const p = byN.get(token.n);
@@ -171,10 +197,14 @@ export function renderTranslatedUnit(
       if (p.kind === "x") body += renderPlaceholderOpen(p, options);
       dropCapPending = false;
     } else if (token.t === "open") {
-      if (p.kind === "g") body += renderPlaceholderOpen(p, options);
+      if (p.kind === "g") {
+        body += renderPlaceholderOpen(p, options);
+        depth++;
+      }
       dropCapPending = false;
     } else if (p.kind === "g") {
       body += p.close ?? "";
+      depth = Math.max(0, depth - 1);
     }
   }
   return (

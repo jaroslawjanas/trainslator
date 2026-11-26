@@ -53,6 +53,7 @@ export async function bookKnowledge(app: AppContext, pid: string, bookId: string
       targetScript: project.targetScript,
     },
     languageNotes: await app.projects.languageNotes(pid),
+    dialogueParagraphs: project.options.dialogueParagraphs ?? false,
     referenceKb: selection.text,
     bookKb:
       bookKb && (bookKb.entries.length > 0 || bookKb.styleRules.length > 0)
@@ -68,11 +69,8 @@ export async function phase3Env(
   bookId: string,
   job: JobContext | null,
 ): Promise<Phase3Env> {
-  const { book, languages, languageNotes, referenceKb, bookKb } = await bookKnowledge(
-    app,
-    pid,
-    bookId,
-  );
+  const { book, languages, languageNotes, dialogueParagraphs, referenceKb, bookKb } =
+    await bookKnowledge(app, pid, bookId);
   const setup = await loadSetup(app, pid, bookId);
   const structure = await loadBookStructure(app, pid, bookId);
   const synopses = new Map<string, string>();
@@ -102,6 +100,7 @@ export async function phase3Env(
     book: await app.books.open(app.paths.bookEpub(pid, bookId)),
     languages,
     languageNotes,
+    dialogueParagraphs,
     referenceKb,
     bookKb,
     synopses,
@@ -319,6 +318,7 @@ export async function buildJob(app: AppContext, job: JobContext): Promise<void> 
       useBestAttempts,
       newIdentifier: book.options.newIdentifier,
       removeEmbeddedFonts: book.options.removeEmbeddedFonts,
+      dialogueParagraphs: project.options.dialogueParagraphs ?? false,
     },
   });
   await recordBuild(app, pid, bookId, file, {

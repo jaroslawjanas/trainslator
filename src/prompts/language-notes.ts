@@ -35,7 +35,7 @@ export function languageNotesBlocks(
 - honorifics, titles and kinship terms;
 - how foreign names are written, adapted, transliterated or inflected;
 - name order and writing system;
-- quotation and dialogue punctuation, spacing rules, number and date formats;
+- quotation and dialogue punctuation, how dialogue is split into paragraphs (for example whether narration before a line of dialogue gets its own paragraph), spacing rules, number and date formats;
 - anything else a translator commonly gets wrong for this language.${sourceTraps}
 End with a section "Attributes to record" listing the attribute keys (in English, lowercase, e.g. gender, address, honorific) that a knowledge base should store for names and terms in ${targetName}.
 Return JSON: {"markdown": "..."}.`,

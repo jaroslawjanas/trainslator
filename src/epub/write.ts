@@ -136,8 +136,37 @@ export interface BuildInput {
   title: string | null;
   newIdentifier: boolean;
   removeEmbeddedFonts: boolean;
+  /** A line break in a paragraph's translation starts a new paragraph (else it is a space). */
+  dialogueParagraphs?: boolean;
   /** Fixed timestamp for tests; defaults to now. */
   now?: Date;
+}
+
+/** Block elements a translated paragraph may be split into several of. */
+const SPLIT_TAGS = new Set(["p", "div"]);
+/** Kept on the original element only, so ids stay unique and anchors point at the first part. */
+const CLONE_DROP = ["id", "xml:id", "name", "epub:type", "role"];
+
+/**
+ * The element tags to close and reopen at a paragraph break, or undefined when
+ * the unit can't be split: only plain paragraphs whose content is the whole
+ * element, with nothing moved around the text (wrappers, anchors).
+ */
+function paragraphSplit(
+  src: string,
+  u: TransUnit,
+  fu: FlowUnit | undefined,
+): { open: string; close: string } | undefined {
+  if (u.kind !== "text" || u.pre || !fu || fu.kind !== "element" || fu.role !== "paragraph")
+    return undefined;
+  if (!fu.tag || !SPLIT_TAGS.has(fu.tag) || fu.elStart === null || fu.elEnd === null)
+    return undefined;
+  if (fu.start !== u.start || fu.end !== u.end || u.prefix.trim() || u.suffix.trim())
+    return undefined;
+  return {
+    open: rewriteOpenTag(src.slice(fu.elStart, fu.start), { remove: CLONE_DROP }),
+    close: src.slice(fu.end, fu.elEnd),
+  };
 }
 
 export interface BuildReport {
@@ -295,7 +324,14 @@ export function buildTranslatedEpub(input: BuildInput): BuildResult {
         continue;
       }
       const alts = u.index >= 0 ? altsByOwner.get(u.index) : undefined;
-      edits.push({ start: u.start, end: u.end, text: renderTranslatedUnit(u, t, { lang, alts }) });
+      const paragraph = input.dialogueParagraphs
+        ? paragraphSplit(src, u, u.index >= 0 ? loaded.flow.units[u.index] : undefined)
+        : undefined;
+      edits.push({
+        start: u.start,
+        end: u.end,
+        text: renderTranslatedUnit(u, t, { lang, alts, paragraph }),
+      });
       edited.push([u.start, u.end]);
     }
     if (edits.length === 0) continue;

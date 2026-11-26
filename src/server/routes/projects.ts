@@ -66,7 +66,11 @@ export function projectRoutes(app: AppContext): Hono {
     const pid = idParam(c, "pid");
     const body = await jsonBody(
       c,
-      z.object({ name: z.string().max(200).optional(), pauseAfterPhase: z.boolean().optional() }),
+      z.object({
+        name: z.string().max(200).optional(),
+        pauseAfterPhase: z.boolean().optional(),
+        dialogueParagraphs: z.boolean().optional(),
+      }),
     );
     const project = await app.projects.update(pid, body);
     app.events.changed(pid, "project", pid);

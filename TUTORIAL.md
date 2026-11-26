@@ -524,6 +524,13 @@ into **every request** of every phase, so they shape everything.
 - **Name**: **Rename** the project.
 - **Languages**: the source and target languages, set when the project was created. To translate
   between other languages, create a new project.
+- **Dialogue**: **Dialogue starts its own paragraph**. In languages like Polish, a line of dialogue
+  opens a new paragraph, so narration before it ("Karen jęknęła.") and the next speaker's line each
+  become separate paragraphs, even where the original keeps them in one. With this on, the
+  translator may split a paragraph there, and the built book shows the parts as separate
+  paragraphs. A line break you type in a translation (Enter) splits it the same way. New Polish
+  projects start with it on; for other languages, and for projects created before it existed,
+  turn it on here.
 - **Review**: **Pause for review after each phase**. In the current version every phase starts
   only when you press its button, so you always get the chance to review in between.
 - **Saved AI answers**: answers that passed the checks are kept and reused when exactly the same

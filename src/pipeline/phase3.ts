@@ -63,6 +63,8 @@ export interface Phase3Env {
   book: EpubBook;
   languages: Phase3Languages;
   languageNotes: string;
+  /** Dialogue may start new paragraphs inside a unit (the project setting). Off when absent. */
+  dialogueParagraphs?: boolean;
   referenceKb: string | null;
   bookKb: string | null;
   /** Chapter synopses from phase 2, keyed by segment id. */
@@ -333,6 +335,7 @@ export function chunkInputsHash(
         env.languages.targetLang,
         env.languageNotes,
         baseFormsFor(env),
+        env.dialogueParagraphs ?? false,
       ),
       env.referenceKb,
       env.bookKb,
@@ -551,6 +554,7 @@ async function requestUnits(
   const blocks = phase3Blocks({
     sourceName: env.languages.sourceName,
     baseForms: baseFormsFor(env),
+    dialogueParagraphs: env.dialogueParagraphs ?? false,
     targetName: env.languages.targetName,
     targetTag: env.languages.targetLang,
     languageNotes: env.languageNotes,
