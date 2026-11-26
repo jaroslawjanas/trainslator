@@ -121,6 +121,11 @@ export interface RenderOptions {
    * outside formatting closes the element and opens a copy of it.
    */
   paragraph?: { open: string; close: string };
+  /**
+   * Dash dialogue: a dash that opens a paragraph is followed by a no-break space, as in printed
+   * books, so a justified line doesn't widen the gap after it or leave the dash alone at a line end.
+   */
+  dialogueDash?: boolean;
 }
 
 /** Line breaks as paragraph breaks: no spaces around them, no runs, none at the ends. */
@@ -162,8 +167,13 @@ export function renderTranslatedUnit(
   let dropCapPending = unit.dropCap !== null;
   /** Open formatting pairs: a break inside one can't end the paragraph. */
   let depth = 0;
+  /** No text written yet in the current paragraph (the unit's, or one split off). */
+  let paragraphStart = true;
   const addText = (raw: string) => {
     let text = cleanModelText(raw, unit.pre);
+    // The space may end the text run when formatted text follows ("– <i>Tytuł</i>").
+    if (options.dialogueDash && paragraphStart) text = text.replace(/^(\s*[–—]) (?=\S|$)/u, "$1 ");
+    if (text.trim()) paragraphStart = false;
     if (dropCapPending && unit.dropCap && text.trim()) {
       const lead = /^\s*/.exec(text)![0];
       const rest = text.slice(lead.length);
@@ -183,7 +193,10 @@ export function renderTranslatedUnit(
     if (token.t === "text") {
       if (split && depth === 0) {
         token.text.split("\n").forEach((piece, i) => {
-          if (i > 0) body += `${split.close}\n${rewriteLangInMarkup(split.open, options.lang)}`;
+          if (i > 0) {
+            body += `${split.close}\n${rewriteLangInMarkup(split.open, options.lang)}`;
+            paragraphStart = true;
+          }
           addText(piece);
         });
       } else {

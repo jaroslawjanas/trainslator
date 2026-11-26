@@ -147,7 +147,7 @@ describe("translation through the app", () => {
       );
     };
     expect(await chapterOne()).toContain(
-      "<p>Kot latarnika nazywał się Pieprz.</p>\n<p>– Nikt nie pamiętał dlaczego.</p>",
+      "<p>Kot latarnika nazywał się Pieprz.</p>\n<p>– Nikt nie pamiętał dlaczego.</p>",
     );
 
     await srv!.json("PATCH", `/api/projects/${pid}`, { dialogueParagraphs: false });

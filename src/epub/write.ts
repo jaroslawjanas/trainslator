@@ -136,7 +136,10 @@ export interface BuildInput {
   title: string | null;
   newIdentifier: boolean;
   removeEmbeddedFonts: boolean;
-  /** A line break in a paragraph's translation starts a new paragraph (else it is a space). */
+  /**
+   * A line break in a paragraph's translation starts a new paragraph (else it is a space), and a
+   * dash that opens a paragraph gets a no-break space after it.
+   */
   dialogueParagraphs?: boolean;
   /** Fixed timestamp for tests; defaults to now. */
   now?: Date;
@@ -330,7 +333,12 @@ export function buildTranslatedEpub(input: BuildInput): BuildResult {
       edits.push({
         start: u.start,
         end: u.end,
-        text: renderTranslatedUnit(u, t, { lang, alts, paragraph }),
+        text: renderTranslatedUnit(u, t, {
+          lang,
+          alts,
+          paragraph,
+          dialogueDash: input.dialogueParagraphs && u.kind === "text",
+        }),
       });
       edited.push([u.start, u.end]);
     }

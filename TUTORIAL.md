@@ -528,7 +528,9 @@ into **every request** of every phase, so they shape everything.
   opens a new paragraph, so narration before it ("Karen jęknęła.") and the next speaker's line each
   become separate paragraphs, even where the original keeps them in one. With this on, the
   translator may split a paragraph there, and the built book shows the parts as separate
-  paragraphs. A line break you type in a translation (Enter) splits it the same way. New Polish
+  paragraphs. A line break you type in a translation (Enter) splits it the same way. The dash
+  that opens a line of dialogue is followed by a no-break space, as in printed books, so readers
+  that justify text don't widen the gap after it. New Polish
   projects start with it on; for other languages, and for projects created before it existed,
   turn it on here.
 - **Review**: **Pause for review after each phase**. In the current version every phase starts

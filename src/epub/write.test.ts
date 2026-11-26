@@ -218,7 +218,7 @@ describe("dialogue paragraphs", () => {
   it("splits a paragraph at a line break into copies of its element without the id", () => {
     const a = build(true);
     expect(a).toContain(
-      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
+      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
     );
     expect(a.match(/id="p1"/g)).toHaveLength(1);
   });
@@ -236,13 +236,27 @@ describe("dialogue paragraphs", () => {
       "Karen groaned. “Really interesting.”": "\nKaren jęknęła. \r\n\n – Naprawdę ciekawe.\n",
     });
     expect(a).toContain(
-      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
+      '<p class="txt" id="p1" lang="pl">Karen jęknęła.</p>\n<p class="txt" lang="pl">– Naprawdę ciekawe.</p>',
     );
   });
 
   it("keeps one paragraph when the project setting is off", () => {
     const a = build(false);
     expect(a).toContain('<p class="txt" id="p1" lang="pl">Karen jęknęła. – Naprawdę ciekawe.</p>');
+  });
+
+  it("puts a no-break space after a dash that opens a paragraph, not after one inside it", () => {
+    const line = {
+      "Karen groaned. “Really interesting.”": "– Mhm. – Triumfalnie klepnąłem w konsolę.",
+    };
+    expect(build(true, line)).toContain(
+      '<p class="txt" id="p1" lang="pl">– Mhm. – Triumfalnie klepnąłem w konsolę.</p>',
+    );
+    expect(build(false, line)).toContain(
+      '<p class="txt" id="p1" lang="pl">– Mhm. – Triumfalnie klepnąłem w konsolę.</p>',
+    );
+    const formatted = { "She <g1>smiled</g1> again.": "– <g1>Uśmiech</g1> – odparłem." };
+    expect(build(true, formatted)).toContain('<p class="txt">– <em>Uśmiech</em> – odparłem.</p>');
   });
 });
 
